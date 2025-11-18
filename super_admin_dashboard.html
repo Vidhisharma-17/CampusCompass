@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Campus Navigator - Super Admin Dashboard</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  
+  <!-- Poppins Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 25%, #388E3C 50%, #43A047 75%, #66BB6A 100%);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2E7D32, #43A047);
+      color: white;
+      text-align: center;
+      padding: 20px 15px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 10;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.3);
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      gap: 20px;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .map-container {
+      flex: 3;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .panel {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      text-align: center;
+      color: #2E7D32;
+      margin-bottom: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    input {
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      border: 2px solid #E0E0E0;
+      background: #F9F9F9;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #2E7D32;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(46, 125, 50, 0.3);
+      outline: none;
+    }
+
+    button {
+      padding: 12px;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    #addLocBtn {
+      background: linear-gradient(135deg, #2E7D32, #43A047);
+      color: white;
+    }
+
+    #addLocBtn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(46, 125, 50, 0.4);
+    }
+
+    #logoutBtn {
+      background: linear-gradient(135deg, #424242, #616161);
+      color: white;
+      margin-top: auto;
+    }
+
+    #logoutBtn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .loc-list {
+      border-top: 2px solid #E8F5E9;
+      margin-top: 16px;
+      padding-top: 16px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .loc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #E8F5E9;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #F1F8E9;
+      transition: 0.3s;
+    }
+
+    .loc-item:hover {
+      background: #C8E6C9;
+      transform: translateX(4px);
+    }
+
+    .loc-item span {
+      font-weight: 600;
+      color: #2E7D32;
+    }
+
+    .loc-item button {
+      background: #E53935;
+      color: white;
+      font-size: 0.8rem;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .loc-item button.edit {
+      background: #43A047;
+    }
+
+    .loc-item button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 900px) {
+      main { flex-direction: column; }
+      .map-container { min-height: 400px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>🧭 Smart Campus Navigator - Super Admin</header>
+
+  <main>
+    <!-- Map -->
+    <section class="map-container">
+      <div id="map"></div>
+    </section>
+
+    <!-- Panel -->
+    <section class="panel">
+      <h2>Add / Manage Locations</h2>
+      <select id="campus">
+      <option value="">Select Campus</option>
+      <option value="PSIT">PSIT</option>
+      <option value="IIT Kanpur">IIT Kanpur</option>
+      <option value="CSJMU">CSJMU</option>
+      <option value="KIT">KIT</option>
+      <option value="Axis Institute">Axis Institute</option>
+      </select>
+
+      <input type="text" id="name" placeholder="Location Name" />
+      <input type="number" id="latitude" placeholder="Latitude" />
+      <input type="number" id="longitude" placeholder="Longitude" />
+      <input type="text" id="description" placeholder="Description (optional)" />
+      <button id="addLocBtn">Add Location</button>
+
+      <div class="loc-list" id="locList"></div>
+      <button id="logoutBtn">Logout</button>
+    </section>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+  // Initialize map
+  const map = L.map("map").setView([26.4511, 80.1910], 17);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+  }).addTo(map);
+
+  let markers = [];
+
+  // Load all locations
+  async function loadLocations() {
+    try {
+      const res = await fetch("/locations");
+      const data = await res.json();
+
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+
+      const list = document.getElementById("locList");
+      list.innerHTML = "";
+
+      data.forEach(loc => {
+        const marker = L.marker([loc.latitude, loc.longitude])
+          .addTo(map)
+          .bindPopup(`<b>${loc.name}</b><br>${loc.description || ""}`);
+
+        markers.push(marker);
+
+        const item = document.createElement("div");
+        item.className = "loc-item";
+        item.innerHTML = `
+          <span>${loc.name} (${loc.campus})</span>
+          <div>
+            <button class="edit" onclick="editLocation('${loc._id}', '${loc.name}', ${loc.latitude}, ${loc.longitude}, '${loc.description || ""}', '${loc.campus}')">Edit</button>
+            <button onclick="deleteLocation('${loc._id}')">Delete</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+
+    } catch (err) {
+      console.error("Failed to load locations", err);
+      alert("Error loading locations");
+    }
+  }
+
+  // Add location
+  document.getElementById("addLocBtn").addEventListener("click", async () => {
+    const name = document.getElementById("name").value.trim();
+    const latitude = parseFloat(document.getElementById("latitude").value);
+    const longitude = parseFloat(document.getElementById("longitude").value);
+    const description = document.getElementById("description").value.trim();
+    const campus = document.getElementById("campus").value;
+
+    if (!name || !campus || isNaN(latitude) || isNaN(longitude)) {
+      return alert("Please fill all fields correctly!");
+    }
+
+    try {
+      const res = await fetch("/locations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, latitude, longitude, description, campus }),
+      });
+
+      const data = await res.json();
+      alert(data.message);
+      loadLocations();
+
+    } catch (err) {
+      alert("Error adding location");
+    }
+  });
+
+  // Edit location
+  window.editLocation = async (id, oldName, oldLat, oldLng, oldDesc, oldCampus) => {
+    const name = prompt("New name:", oldName);
+    const latitude = parseFloat(prompt("New latitude:", oldLat));
+    const longitude = parseFloat(prompt("New longitude:", oldLng));
+    const description = prompt("New description:", oldDesc);
+    const campus = prompt("New campus (PSIT, IIT Kanpur, CSJMU, KIT, Axis Institute):", oldCampus);
+
+    if (!name || !campus || isNaN(latitude) || isNaN(longitude)) {
+      return alert("Invalid input");
+    }
+
+    try {
+      const res = await fetch(`/locations/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, latitude, longitude, description, campus }),
+      });
+
+      const data = await res.json();
+      alert(data.message);
+      loadLocations();
+
+    } catch (err) {
+      alert("Error updating location");
+    }
+  };
+
+  // Delete location
+  window.deleteLocation = async (id) => {
+    if (!confirm("Delete this location?")) return;
+
+    try {
+      const res = await fetch(`/locations/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      alert(data.message);
+      loadLocations();
+    } catch (err) {
+      alert("Error deleting");
+    }
+  };
+
+  // Map click autofills coordinates
+  map.on("click", (e) => {
+    document.getElementById("latitude").value = e.latlng.lat.toFixed(6);
+    document.getElementById("longitude").value = e.latlng.lng.toFixed(6);
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.clear();
+    window.location.href = "index.html";
+  });
+
+  loadLocations();
+</script>
+</body>
+</html>

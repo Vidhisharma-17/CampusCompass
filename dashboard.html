@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Navigator - Admin</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff8e1, #ffe082);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #ffb300;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Control Panel */
+    .panel {
+      width: 320px;
+      background: #fff;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+    .panel h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #444;
+    }
+
+    .panel input,
+    .panel button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .panel button {
+      background: #ffb300;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      color: white;
+      transition: 0.3s;
+    }
+
+    .panel button:hover {
+      background: #ffa000;
+    }
+
+    /* Map must have height! */
+    #map {
+      flex: 1;
+      height: 100%;
+      border-radius: 10px;
+      margin: 10px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Location List */
+    .loc-list {
+      margin-top: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+    }
+
+    .loc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .loc-item button {
+      padding: 5px 8px;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #f44336;
+      color: white;
+    }
+
+    .loc-item button.edit {
+      background: #4caf50;
+    }
+
+    .logout {
+      margin-top: auto;
+      background: #333;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>🧭 Smart Campus Navigator - Admin Panel</header>
+
+  <main>
+    <section class="panel">
+      <h2>Add New Location</h2>
+      <input type="text" id="name" placeholder="Location Name" />
+      <input type="number" id="latitude" placeholder="Latitude" />
+      <input type="number" id="longitude" placeholder="Longitude" />
+      <input type="text" id="description" placeholder="Description (optional)" />
+      <button id="addBtn">Add Location</button>
+
+      <div class="loc-list" id="locList"></div>
+      <button class="logout" id="logoutBtn">Logout</button>
+    </section>
+
+    <section id="map"></section>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
